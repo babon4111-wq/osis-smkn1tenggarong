@@ -158,7 +158,7 @@
             box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 20px var(--gold-glow);
         }
 
-        .card-wide { max-width: 1050px; }
+        .card-wide { max-width: 1100px; }
         
         .section-title { 
             background: var(--gold-gradient);
@@ -248,7 +248,7 @@
         .switch-text a { color: var(--gold-primary); cursor: pointer; font-weight: 600; text-decoration: none; transition: 0.2s; }
         .switch-text a:hover { text-decoration: underline; color: #fff; }
 
-        /* --- DASHBOARD SISWA --- */
+        /* --- HERO & GRID INFO (DISAMAKAN) --- */
         .hero { text-align: center; margin-bottom: 2rem; }
         .hero-logos { display: flex; justify-content: center; align-items: center; gap: 2rem; margin-bottom: 1.2rem; }
         
@@ -268,12 +268,6 @@
 
         .hero-logo-box:hover {
             transform: scale(1.1) rotate(5deg);
-        }
-
-        .hero-logo-box img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
         }
 
         .grid-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.2rem; margin-bottom: 2rem; }
@@ -375,14 +369,14 @@
             </div>
             <div>
                 <div class="brand-title">OSIS SMKN 1 TENGGARONG</div>
-                <div class="brand-subtitle">Portal Pendaftaran Online Resmı</div>
+                <div class="brand-subtitle">Portal Pendaftaran Online Resmi</div>
             </div>
         </div>
         <div id="nav-btn-container"></div>
     </header>
 
     <main>
-        <!-- 1. HALAMAN LOGIN & REGISTRASI (SIGN IN) -->
+        <!-- 1. HALAMAN LOGIN & REGISTRASI -->
         <div id="page-auth" class="card animated">
             <h2 id="auth-header" class="section-title">Login Siswa</h2>
 
@@ -423,11 +417,10 @@
             </form>
         </div>
 
-        <!-- 2. DASHBOARD BERANDA & FORMULIR SISWA -->
+        <!-- 2. DASHBOARD BERANDA SISWA -->
         <div id="page-student" class="card card-wide animated hidden">
             <div class="hero">
                 <div class="hero-logos">
-                    <!-- Logo Sekolah Vector SVG -->
                     <div class="hero-logo-box floating">
                         <svg viewBox="0 0 100 100" width="100%" height="100%">
                             <circle cx="50" cy="50" r="42" fill="none" stroke="#ffd700" stroke-width="4"/>
@@ -435,7 +428,6 @@
                             <text x="50" y="58" font-size="20" fill="#ffd700" text-anchor="middle" font-weight="bold">SMK 1</text>
                         </svg>
                     </div>
-                    <!-- Logo OSIS Vector SVG -->
                     <div class="hero-logo-box floating" style="animation-delay: 0.5s;">
                         <svg viewBox="0 0 100 100" width="100%" height="100%">
                             <polygon points="50,15 63,38 88,40 68,57 75,82 50,68 25,82 32,57 12,40 37,38" fill="#ffd700" stroke="#d4af37" stroke-width="2"/>
@@ -452,7 +444,7 @@
                     <i class="fas fa-clipboard-check"></i> Status Pendaftaran Anda
                 </h3>
                 <div id="student-status-content">
-                    <!-- Status dan Catatan Admin Dimuat Realtime -->
+                    <!-- Status Dimuat Realtime -->
                 </div>
             </div>
 
@@ -495,10 +487,44 @@
             </form>
         </div>
 
-        <!-- 3. DASHBOARD PANEL ADMIN -->
+        <!-- 3. DASHBOARD BERANDA ADMIN (DIBUAT SAMA PERSIS SEPERTI SISWA) -->
         <div id="page-admin" class="card card-wide animated hidden">
-            <h2 class="section-title"><i class="fas fa-user-shield"></i> Panel Admin - Realtime Cloud Data</h2>
-            <p style="color: var(--text-sub); font-size: 0.85rem; text-align: center; margin-bottom: 1.5rem;">Data pendaftaran siswa terupdate secara realtime dari database cloud.</p>
+            <!-- HERO SECTION ADMIN (SAMA SEPERTI SISWA) -->
+            <div class="hero">
+                <div class="hero-logos">
+                    <div class="hero-logo-box floating">
+                        <svg viewBox="0 0 100 100" width="100%" height="100%">
+                            <circle cx="50" cy="50" r="42" fill="none" stroke="#ffd700" stroke-width="4"/>
+                            <path d="M50 18 L78 36 L78 68 L50 86 L22 68 L22 36 Z" fill="none" stroke="#d4af37" stroke-width="3"/>
+                            <text x="50" y="58" font-size="20" fill="#ffd700" text-anchor="middle" font-weight="bold">SMK 1</text>
+                        </svg>
+                    </div>
+                    <div class="hero-logo-box floating" style="animation-delay: 0.5s;">
+                        <svg viewBox="0 0 100 100" width="100%" height="100%">
+                            <polygon points="50,15 63,38 88,40 68,57 75,82 50,68 25,82 32,57 12,40 37,38" fill="#ffd700" stroke="#d4af37" stroke-width="2"/>
+                        </svg>
+                    </div>
+                </div>
+                <h2 style="font-size: 1.8rem; background: var(--gold-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Panel Kontrol Pendaftaran OSIS</h2>
+                <p style="color: var(--text-sub); font-size: 0.95rem; margin-top: 6px;">Portal Seleksi Admin SMKN 1 Tenggarong - Masa Bakti 2026 / 2027</p>
+            </div>
+
+            <!-- GRID INFO ADMIN (STATISTIK PENDAFTARAN) -->
+            <div class="grid-info">
+                <div class="info-box">
+                    <i class="fas fa-users"></i>
+                    <h4 style="color: #f3e5ab;">Total Pendaftar</h4>
+                    <p id="stat-total" style="font-size: 1.2rem; font-weight: bold; color: var(--gold-primary); margin-top: 6px;">0 Siswa</p>
+                </div>
+                <div class="info-box">
+                    <i class="fas fa-user-check"></i>
+                    <h4 style="color: #f3e5ab;">Lolos Seleksi</h4>
+                    <p id="stat-lolos" style="font-size: 1.2rem; font-weight: bold; color: #81c784; margin-top: 6px;">0 Siswa</p>
+                </div>
+            </div>
+
+            <!-- SEKSI KHUSUS ADMIN: MENYELEKSI PENDAFTAR -->
+            <h3 class="section-title"><i class="fas fa-user-shield"></i> Seleksi Pendaftar Realtime Cloud</h3>
             
             <div class="table-wrap">
                 <table>
@@ -515,7 +541,7 @@
                         </tr>
                     </thead>
                     <tbody id="admin-table-body">
-                        <!-- Data Masuk Otomatis via Firebase Cloud -->
+                        <!-- Data Pendaftar Dimuat Realtime -->
                     </tbody>
                 </table>
             </div>
@@ -700,6 +726,8 @@
                     const tbody = document.getElementById('admin-table-body');
                     const studentStatusContainer = document.getElementById('student-status-container');
                     const studentStatusContent = document.getElementById('student-status-content');
+                    const statTotal = document.getElementById('stat-total');
+                    const statLolos = document.getElementById('stat-lolos');
 
                     if (tbody) tbody.innerHTML = '';
                     
@@ -710,15 +738,22 @@
                         if (studentStatusContainer) {
                             studentStatusContainer.classList.add('hidden');
                         }
+                        if (statTotal) statTotal.innerText = "0 Siswa";
+                        if (statLolos) statLolos.innerText = "0 Siswa";
                         return;
                     }
 
                     let idx = 1;
+                    let countTotal = 0;
+                    let countLolos = 0;
                     let studentSubmissionFound = false;
 
                     snapshot.forEach(childSnapshot => {
                         const key = childSnapshot.key;
                         const item = childSnapshot.val();
+
+                        countTotal++;
+                        if (item.status === 'Lolos') countLolos++;
 
                         if (tbody && this.currentUser && this.currentUser.role === 'admin') {
                             const currentStatus = item.status || 'Sedang Diproses';
@@ -774,6 +809,10 @@
                             }
                         }
                     });
+
+                    // Update Statistik Admin
+                    if (statTotal) statTotal.innerText = `${countTotal} Siswa`;
+                    if (statLolos) statLolos.innerText = `${countLolos} Siswa`;
 
                     if (this.currentUser && this.currentUser.role === 'siswa' && !studentSubmissionFound) {
                         if (studentStatusContainer) {
