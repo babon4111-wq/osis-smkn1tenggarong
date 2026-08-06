@@ -1,3 +1,29 @@
+Berikut adalah kode lengkap HTML yang telah diperbarui.
+
+### 🚨 Catatan Penting Keamanan (Sangat Direkrut):
+
+> **API Key & Kredensial Firebase yang terekspos:**
+> Kode Anda mengandung **API Key Firebase Realtime Database** dan **kata sandi admin dalam teks polos (plain text)**. Siapa pun yang melihat kode sumber (View Source) di browser dapat membaca kata sandi admin ini dan mengubah database Anda.
+> *Saran:* Untuk produksi nyata, gunakan **Firebase Authentication** bawaan dan **Firebase Security Rules** daripada menyimpan kata sandi admin secara *hardcode* di skrip client.
+
+---
+
+### Perubahan Utama yang Ditambahkan:
+
+1. **Sistem Status & Catatan pada Panel Admin:**
+* Ditambahkan opsi pilihan status (**Diproses / Lolos / Tidak Lolos**).
+* Ditambahkan kolom **Catatan Admin** beserta tombol **Simpan** untuk memperbarui status & catatan ke Firebase Realtime Database secara *realtime*.
+
+
+2. **Dashboard Siswa:**
+* Menampilkan status hasil seleksi pendaftaran siswa secara otomatis (lengkap dengan badge warna emas/hijau/merah).
+* Menampilkan catatan/umpan balik dari panitia OSIS secara langsung di halaman siswa.
+
+
+
+---
+
+```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -21,6 +47,9 @@
             --text-main: #ffffff;
             --text-sub: #a0a0a0;
             --border-gold: rgba(212, 175, 55, 0.4);
+            --success-color: #2e7d32;
+            --danger-color: #c62828;
+            --warning-color: #f57f17;
         }
 
         * { 
@@ -102,7 +131,7 @@
             box-shadow: 0 10px 30px rgba(0,0,0,0.9); 
         }
 
-        .card-wide { max-width: 900px; }
+        .card-wide { max-width: 1000px; }
         .section-title { color: var(--gold-primary); text-align: center; margin-bottom: 1.5rem; font-size: 1.5rem; border-bottom: 1px solid var(--border-gold); padding-bottom: 0.5rem; }
 
         /* --- FORMULIR --- */
@@ -116,6 +145,8 @@
         .btn-outline { background: transparent; border: 1px solid var(--gold-primary); color: var(--gold-primary); padding: 0.4rem 1rem; width: auto; }
         .btn-outline:hover { background: var(--gold-primary); color: #000; }
 
+        .btn-sm { padding: 0.4rem 0.8rem; font-size: 0.8rem; width: auto; }
+
         .switch-text { text-align: center; margin-top: 1rem; font-size: 0.85rem; color: var(--text-sub); }
         .switch-text a { color: var(--gold-primary); cursor: pointer; text-decoration: underline; }
 
@@ -126,11 +157,55 @@
         .info-box { background: #000; border: 1px solid var(--border-gold); padding: 1.2rem; border-radius: 8px; text-align: center; }
         .info-box i { font-size: 1.8rem; color: var(--gold-primary); margin-bottom: 0.5rem; }
 
+        /* --- STATUS BADGES --- */
+        .badge {
+            display: inline-block;
+            padding: 0.35rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-align: center;
+        }
+        .badge-pending { background: rgba(245, 127, 23, 0.2); color: #fbc02d; border: 1px solid #fbc02d; }
+        .badge-lolos { background: rgba(46, 125, 50, 0.2); color: #81c784; border: 1px solid #81c784; }
+        .badge-gagal { background: rgba(198, 40, 40, 0.2); color: #e57373; border: 1px solid #e57373; }
+
+        .status-card {
+            background: #000;
+            border: 1px solid var(--border-gold);
+            border-radius: 8px;
+            padding: 1.2rem;
+            margin-bottom: 1.5rem;
+        }
+
         /* --- TABEL ADMIN --- */
         .table-wrap { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
-        th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid var(--border-gold); font-size: 0.9rem; }
+        th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid var(--border-gold); font-size: 0.85rem; vertical-align: top; }
         th { background: rgba(212, 175, 55, 0.15); color: var(--gold-primary); }
+        
+        .admin-select {
+            background: #000;
+            color: #fff;
+            border: 1px solid var(--border-gold);
+            padding: 0.4rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            width: 100%;
+        }
+
+        .admin-notes-input {
+            background: #000;
+            color: #fff;
+            border: 1px solid var(--border-gold);
+            padding: 0.4rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            width: 100%;
+            min-width: 140px;
+            resize: vertical;
+        }
+
         .hidden { display: none !important; }
     </style>
 </head>
@@ -202,6 +277,16 @@
                 <p style="color: var(--text-sub); font-size: 0.9rem; margin-top: 5px;">Masa Bakti 2026 / 2027</p>
             </div>
 
+            <!-- HASIL SELEKSI SISWA -->
+            <div id="student-status-container" class="status-card hidden">
+                <h3 style="color: var(--gold-primary); font-size: 1.1rem; margin-bottom: 0.8rem; border-bottom: 1px dashed var(--border-gold); padding-bottom: 0.4rem;">
+                    <i class="fas fa-clipboard-check"></i> Status Pendaftaran Anda
+                </h3>
+                <div id="student-status-content">
+                    <!-- Status dan Catatan Admin Dimuat Realtime -->
+                </div>
+            </div>
+
             <div class="grid-info">
                 <div class="info-box">
                     <i class="fas fa-info-circle"></i>
@@ -252,10 +337,12 @@
                         <tr>
                             <th>No</th>
                             <th>Nama Siswa</th>
-                            <th>Email</th>
-                            <th>NISN</th>
+                            <th>Email & NISN</th>
                             <th>Kelas</th>
                             <th>Alasan</th>
+                            <th>Status Seleksi</th>
+                            <th>Catatan Admin</th>
+                            <th>Aksi</th>
                         </tr>
                     </thead>
                     <tbody id="admin-table-body">
@@ -377,6 +464,7 @@
                         this.currentUser = userFound;
                         localStorage.setItem('app_current_user', JSON.stringify(userFound));
                         this.renderState();
+                        this.listenRealtimeData();
                     } else {
                         alert('Email atau Password salah! Periksa kembali.');
                     }
@@ -397,6 +485,8 @@
                     nisn: document.getElementById('form-nisn').value,
                     kelas: document.getElementById('form-kelas').value,
                     alasan: document.getElementById('form-alasan').value,
+                    status: 'Sedang Diproses',
+                    catatan: 'Formulir telah diterima, menunggu proses seleksi panitia.',
                     timestamp: Date.now()
                 };
 
@@ -413,32 +503,127 @@
                 });
             },
 
-            // Sinkronisasi data real-time ke layar admin
+            // Fungsi Admin untuk memperbarui status dan catatan siswa
+            updateStatusAndNotes: function(key) {
+                const statusSelect = document.getElementById(`status-${key}`);
+                const notesInput = document.getElementById(`notes-${key}`);
+
+                if (!statusSelect || !notesInput) return;
+
+                const newStatus = statusSelect.value;
+                const newCatatan = notesInput.value.trim();
+
+                db.ref('submissions/' + key).update({
+                    status: newStatus,
+                    catatan: newCatatan
+                }, error => {
+                    if (!error) {
+                        alert('Status & Catatan siswa berhasil diperbarui!');
+                    } else {
+                        alert('Gagal memperbarui data: ' + error.message);
+                    }
+                });
+            },
+
+            // Helper badge warna status
+            getStatusBadge: function(status) {
+                if (status === 'Lolos') {
+                    return `<span class="badge badge-lolos"><i class="fas fa-check-circle"></i> LOLOS SELEKSI</span>`;
+                } else if (status === 'Tidak Lolos') {
+                    return `<span class="badge badge-gagal"><i class="fas fa-times-circle"></i> TIDAK LOLOS</span>`;
+                } else {
+                    return `<span class="badge badge-pending"><i class="fas fa-clock"></i> SEDANG DIPROSES</span>`;
+                }
+            },
+
+            // Sinkronisasi data real-time ke layar admin & siswa
             listenRealtimeData: function() {
                 db.ref('submissions').on('value', snapshot => {
                     const tbody = document.getElementById('admin-table-body');
-                    tbody.innerHTML = '';
+                    const studentStatusContainer = document.getElementById('student-status-container');
+                    const studentStatusContent = document.getElementById('student-status-content');
 
+                    if (tbody) tbody.innerHTML = '';
+                    
                     if (!snapshot.exists()) {
-                        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color: var(--text-sub);">Belum ada data pendaftaran yang dikirim siswa.</td></tr>`;
+                        if (tbody) {
+                            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color: var(--text-sub);">Belum ada data pendaftaran yang dikirim siswa.</td></tr>`;
+                        }
+                        if (studentStatusContainer) {
+                            studentStatusContainer.classList.add('hidden');
+                        }
                         return;
                     }
 
                     let idx = 1;
+                    let studentSubmissionFound = false;
+
                     snapshot.forEach(childSnapshot => {
+                        const key = childSnapshot.key;
                         const item = childSnapshot.val();
-                        const row = `
-                            <tr>
-                                <td>${idx++}</td>
-                                <td><b>${item.nama}</b></td>
-                                <td>${item.email}</td>
-                                <td>${item.nisn}</td>
-                                <td><span style="color:var(--gold-primary); font-weight:bold;">${item.kelas}</span></td>
-                                <td>${item.alasan}</td>
-                            </tr>
-                        `;
-                        tbody.innerHTML += row;
+
+                        // Render untuk Admin
+                        if (tbody && this.currentUser && this.currentUser.role === 'admin') {
+                            const currentStatus = item.status || 'Sedang Diproses';
+                            const currentNotes = item.catatan || '';
+
+                            const row = `
+                                <tr>
+                                    <td>${idx++}</td>
+                                    <td><b>${item.nama}</b></td>
+                                    <td>
+                                        <div style="font-size:0.8rem;">${item.email}</div>
+                                        <div style="color:var(--text-sub); font-size:0.75rem;">NISN: ${item.nisn}</div>
+                                    </td>
+                                    <td><span style="color:var(--gold-primary); font-weight:bold;">${item.kelas}</span></td>
+                                    <td style="max-width:180px; font-size:0.8rem;">${item.alasan}</td>
+                                    <td>
+                                        <select id="status-${key}" class="admin-select">
+                                            <option value="Sedang Diproses" ${currentStatus === 'Sedang Diproses' ? 'selected' : ''}>⏳ Diproses</option>
+                                            <option value="Lolos" ${currentStatus === 'Lolos' ? 'selected' : ''}>✅ Lolos</option>
+                                            <option value="Tidak Lolos" ${currentStatus === 'Tidak Lolos' ? 'selected' : ''}>❌ Tidak Lolos</option>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <textarea id="notes-${key}" class="admin-notes-input" rows="2" placeholder="Tuliskan catatan untuk siswa...">${currentNotes}</textarea>
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm" onclick="app.updateStatusAndNotes('${key}')">
+                                            <i class="fas fa-save"></i> Simpan
+                                        </button>
+                                    </td>
+                                </tr>
+                            `;
+                            tbody.innerHTML += row;
+                        }
+
+                        // Render Status untuk Siswa yang sedang Login
+                        if (this.currentUser && this.currentUser.role === 'siswa' && item.email === this.currentUser.email) {
+                            studentSubmissionFound = true;
+                            const statusBadge = this.getStatusBadge(item.status || 'Sedang Diproses');
+                            const catatanText = item.catatan || 'Belum ada catatan khusus dari panitia.';
+
+                            if (studentStatusContainer && studentStatusContent) {
+                                studentStatusContainer.classList.remove('hidden');
+                                studentStatusContent.innerHTML = `
+                                    <div style="display:flex; justify-size:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+                                        <div><strong>Nama:</strong> ${item.nama} (${item.kelas})</div>
+                                        <div>${statusBadge}</div>
+                                    </div>
+                                    <div style="background: rgba(255,255,255,0.05); padding:0.8rem; border-radius:6px; font-size:0.85rem; border-left:3px solid var(--gold-primary);">
+                                        <strong style="color:var(--gold-light);"><i class="fas fa-comment-alt"></i> Catatan Panitia OSIS:</strong>
+                                        <p style="margin-top:4px; color:#e0e0e0;">${catatanText}</p>
+                                    </div>
+                                `;
+                            }
+                        }
                     });
+
+                    if (this.currentUser && this.currentUser.role === 'siswa' && !studentSubmissionFound) {
+                        if (studentStatusContainer) {
+                            studentStatusContainer.classList.add('hidden');
+                        }
+                    }
                 });
             }
         };
@@ -447,3 +632,5 @@
     </script>
 </body>
 </html>
+
+```
