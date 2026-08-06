@@ -1,0 +1,1 @@
+# osis-smkn1tenggarong
