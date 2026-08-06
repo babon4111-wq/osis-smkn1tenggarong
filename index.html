@@ -6,6 +6,11 @@
     <title>OSIS SMK NEGERI 1 TENGGARONG</title>
     <!-- Font Awesome Icons -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Firebase Cloud SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+
     <style>
         /* --- TEMA GOLD & BLACK --- */
         :root {
@@ -16,352 +21,136 @@
             --text-main: #ffffff;
             --text-sub: #a0a0a0;
             --border-gold: rgba(212, 175, 55, 0.4);
-            --green-success: #28a745;
-            --red-danger: #dc3545;
         }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Arial, sans-serif;
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+            font-family: 'Segoe UI', Arial, sans-serif; 
         }
 
-        body {
-            background-color: var(--bg-dark);
-            color: var(--text-main);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
+        body { 
+            background-color: var(--bg-dark); 
+            color: var(--text-main); 
+            min-height: 100vh; 
+            display: flex; 
+            flex-direction: column; 
         }
-
+        
         /* --- ANIMASI --- */
-        @keyframes pulseGlow {
-            0%, 100% { box-shadow: 0 0 10px rgba(212, 175, 55, 0.2); }
-            50% { box-shadow: 0 0 20px rgba(212, 175, 55, 0.6); }
+        @keyframes pulseGlow { 
+            0%, 100% { box-shadow: 0 0 10px rgba(212, 175, 55, 0.2); } 
+            50% { box-shadow: 0 0 20px rgba(212, 175, 55, 0.6); } 
         }
 
-        @keyframes floatAnim {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-8px); }
+        @keyframes floatAnim { 
+            0%, 100% { transform: translateY(0); } 
+            50% { transform: translateY(-8px); } 
         }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(15px); }
-            to { opacity: 1; transform: translateY(0); }
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(15px); } 
+            to { opacity: 1; transform: translateY(0); } 
         }
 
         .animated { animation: fadeIn 0.5s ease-out forwards; }
         .floating { animation: floatAnim 3s ease-in-out infinite; }
 
         /* --- HEADER & NAVBAR --- */
-        header {
-            background: #000;
-            border-bottom: 1px solid var(--border-gold);
-            padding: 1rem 5%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            position: sticky;
-            top: 0;
-            z-index: 100;
+        header { 
+            background: #000; 
+            border-bottom: 1px solid var(--border-gold); 
+            padding: 1rem 5%; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            position: sticky; 
+            top: 0; 
+            z-index: 100; 
         }
 
-        .brand-container {
-            display: flex;
-            align-items: center;
-            gap: 15px;
+        .brand-container { display: flex; align-items: center; gap: 15px; }
+        
+        .logo-box { 
+            width: 42px; 
+            height: 42px; 
+            background: #000; 
+            border: 2px solid var(--gold-primary); 
+            border-radius: 50%; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            color: var(--gold-primary); 
+            font-size: 1.2rem; 
+            animation: pulseGlow 2s infinite; 
         }
 
-        .logo-box {
-            width: 42px;
-            height: 42px;
-            background: #000;
-            border: 2px solid var(--gold-primary);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--gold-primary);
-            font-size: 1.2rem;
-            animation: pulseGlow 2s infinite;
-        }
-
-        .brand-title {
-            color: var(--gold-primary);
-            font-size: 1.1rem;
-            font-weight: bold;
-            letter-spacing: 1px;
-        }
-
-        .brand-subtitle {
-            color: var(--text-sub);
-            font-size: 0.75rem;
-        }
+        .brand-title { color: var(--gold-primary); font-size: 1.1rem; font-weight: bold; letter-spacing: 1px; }
+        .brand-subtitle { color: var(--text-sub); font-size: 0.75rem; }
 
         /* --- LAYOUT UTAMA --- */
-        main {
-            flex: 1;
-            padding: 2rem 5%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+        main { flex: 1; padding: 2rem 5%; display: flex; justify-content: center; align-items: center; }
+        
+        .card { 
+            background: var(--bg-card); 
+            border: 1px solid var(--border-gold); 
+            border-radius: 12px; 
+            padding: 2rem; 
+            width: 100%; 
+            max-width: 480px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.9); 
         }
 
-        .card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-gold);
-            border-radius: 12px;
-            padding: 2rem;
-            width: 100%;
-            max-width: 480px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.9);
-        }
-
-        .card-wide {
-            max-width: 1050px;
-        }
-
-        .section-title {
-            color: var(--gold-primary);
-            text-align: center;
-            margin-bottom: 1.5rem;
-            font-size: 1.5rem;
-            border-bottom: 1px solid var(--border-gold);
-            padding-bottom: 0.5rem;
-        }
+        .card-wide { max-width: 900px; }
+        .section-title { color: var(--gold-primary); text-align: center; margin-bottom: 1.5rem; font-size: 1.5rem; border-bottom: 1px solid var(--border-gold); padding-bottom: 0.5rem; }
 
         /* --- FORMULIR --- */
-        .form-group {
-            margin-bottom: 1.2rem;
-        }
+        .form-group { margin-bottom: 1.2rem; }
+        .form-group label { display: block; margin-bottom: 0.4rem; font-size: 0.9rem; color: var(--gold-light); }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 0.75rem; background: #000; border: 1px solid var(--border-gold); color: #fff; border-radius: 6px; outline: none; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--gold-primary); box-shadow: 0 0 8px rgba(212, 175, 55, 0.4); }
 
-        .form-group label {
-            display: block;
-            margin-bottom: 0.4rem;
-            font-size: 0.9rem;
-            color: var(--gold-light);
-        }
+        .btn { width: 100%; padding: 0.8rem; background: linear-gradient(135deg, var(--gold-primary), #997a15); border: none; color: #000; font-weight: bold; border-radius: 6px; cursor: pointer; transition: 0.3s; font-size: 0.95rem; }
+        .btn:hover { background: linear-gradient(135deg, var(--gold-light), var(--gold-primary)); box-shadow: 0 0 15px rgba(212, 175, 55, 0.4); }
+        .btn-outline { background: transparent; border: 1px solid var(--gold-primary); color: var(--gold-primary); padding: 0.4rem 1rem; width: auto; }
+        .btn-outline:hover { background: var(--gold-primary); color: #000; }
 
-        .form-group input, .form-group select, .form-group textarea {
-            width: 100%;
-            padding: 0.75rem;
-            background: #000;
-            border: 1px solid var(--border-gold);
-            color: #fff;
-            border-radius: 6px;
-            outline: none;
-        }
-
-        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
-            border-color: var(--gold-primary);
-            box-shadow: 0 0 8px rgba(212, 175, 55, 0.4);
-        }
-
-        .btn {
-            width: 100%;
-            padding: 0.8rem;
-            background: linear-gradient(135deg, var(--gold-primary), #997a15);
-            border: none;
-            color: #000;
-            font-weight: bold;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: 0.3s;
-            font-size: 0.95rem;
-        }
-
-        .btn:hover {
-            background: linear-gradient(135deg, var(--gold-light), var(--gold-primary));
-            box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
-        }
-
-        .btn-outline {
-            background: transparent;
-            border: 1px solid var(--gold-primary);
-            color: var(--gold-primary);
-            padding: 0.4rem 1rem;
-            width: auto;
-        }
-
-        .btn-outline:hover {
-            background: var(--gold-primary);
-            color: #000;
-        }
-
-        /* TOMBOL SELEKSI ADMIN */
-        .btn-status {
-            padding: 0.4rem 0.6rem;
-            border: none;
-            border-radius: 4px;
-            font-weight: bold;
-            cursor: pointer;
-            font-size: 0.75rem;
-            transition: 0.2s;
-            margin-right: 4px;
-        }
-
-        .btn-lolos {
-            background: rgba(40, 167, 69, 0.2);
-            color: #5cdb95;
-            border: 1px solid #28a745;
-        }
-
-        .btn-lolos:hover, .btn-lolos.active {
-            background: var(--green-success);
-            color: #fff;
-        }
-
-        .btn-gagal {
-            background: rgba(220, 53, 69, 0.2);
-            color: #ff6b6b;
-            border: 1px solid #dc3545;
-        }
-
-        .btn-gagal:hover, .btn-gagal.active {
-            background: var(--red-danger);
-            color: #fff;
-        }
-
-        /* BADGE STATUS SISWA */
-        .badge {
-            display: inline-block;
-            padding: 0.35rem 0.7rem;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            font-weight: bold;
-        }
-
-        .badge-pending {
-            background: rgba(212, 175, 55, 0.15);
-            color: var(--gold-primary);
-            border: 1px solid var(--border-gold);
-        }
-
-        .badge-lolos {
-            background: rgba(40, 167, 69, 0.2);
-            color: #5cdb95;
-            border: 1px solid #28a745;
-        }
-
-        .badge-gagal {
-            background: rgba(220, 53, 69, 0.2);
-            color: #ff6b6b;
-            border: 1px solid #dc3545;
-        }
-
-        .switch-text {
-            text-align: center;
-            margin-top: 1rem;
-            font-size: 0.85rem;
-            color: var(--text-sub);
-        }
-
-        .switch-text a {
-            color: var(--gold-primary);
-            cursor: pointer;
-            text-decoration: underline;
-        }
+        .switch-text { text-align: center; margin-top: 1rem; font-size: 0.85rem; color: var(--text-sub); }
+        .switch-text a { color: var(--gold-primary); cursor: pointer; text-decoration: underline; }
 
         /* --- DASHBOARD BERANDA --- */
-        .hero {
-            text-align: center;
-            margin-bottom: 2rem;
-        }
-
-        .hero-logos {
-            display: flex;
-            justify-content: center;
-            gap: 1.5rem;
-            margin-bottom: 1rem;
-        }
-
-        .grid-info {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 1rem;
-            margin-bottom: 2rem;
-        }
-
-        .info-box {
-            background: #000;
-            border: 1px solid var(--border-gold);
-            padding: 1.2rem;
-            border-radius: 8px;
-            text-align: center;
-        }
-
-        .info-box i {
-            font-size: 1.8rem;
-            color: var(--gold-primary);
-            margin-bottom: 0.5rem;
-        }
-
-        .status-box {
-            background: #000;
-            border: 1px solid var(--border-gold);
-            border-radius: 8px;
-            padding: 1.2rem;
-            margin-bottom: 2rem;
-        }
+        .hero { text-align: center; margin-bottom: 2rem; }
+        .hero-logos { display: flex; justify-content: center; gap: 1.5rem; margin-bottom: 1rem; }
+        .grid-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+        .info-box { background: #000; border: 1px solid var(--border-gold); padding: 1.2rem; border-radius: 8px; text-align: center; }
+        .info-box i { font-size: 1.8rem; color: var(--gold-primary); margin-bottom: 0.5rem; }
 
         /* --- TABEL ADMIN --- */
-        .table-wrap {
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 1rem;
-        }
-
-        th, td {
-            padding: 0.75rem;
-            text-align: left;
-            border-bottom: 1px solid var(--border-gold);
-            font-size: 0.85rem;
-            vertical-align: top;
-        }
-
-        th {
-            background: rgba(212, 175, 55, 0.15);
-            color: var(--gold-primary);
-        }
-
-        .admin-note-input {
-            width: 100%;
-            background: #000;
-            border: 1px solid var(--border-gold);
-            color: #fff;
-            padding: 0.4rem;
-            font-size: 0.8rem;
-            border-radius: 4px;
-            resize: vertical;
-        }
-
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid var(--border-gold); font-size: 0.9rem; }
+        th { background: rgba(212, 175, 55, 0.15); color: var(--gold-primary); }
         .hidden { display: none !important; }
     </style>
 </head>
 <body>
 
-    <!-- NAVBAR -->
+    <!-- NAVBAR HEADER -->
     <header>
         <div class="brand-container">
             <div class="logo-box floating"><i class="fas fa-school"></i></div>
             <div class="logo-box floating" style="animation-delay: 0.5s;"><i class="fas fa-crown"></i></div>
             <div>
                 <div class="brand-title">OSIS SMKN 1 TENGGARONG</div>
-                <div class="brand-subtitle">Sistem Pendaftaran Anggota Baru</div>
+                <div class="brand-subtitle">Pendaftaran Online Cloud Database</div>
             </div>
         </div>
-        <div id="nav-btn-container">
-            <!-- Isi via JS -->
-        </div>
+        <div id="nav-btn-container"></div>
     </header>
 
     <main>
-        <!-- 1. HALAMAN AUTH (LOGIN & REGISTRASI/SIGN IN) -->
+        <!-- 1. HALAMAN LOGIN & REGISTRASI (SIGN IN) -->
         <div id="page-auth" class="card animated">
             <h2 id="auth-header" class="section-title">Login Siswa</h2>
 
@@ -376,13 +165,12 @@
                     <input type="password" id="login-password" required placeholder="••••••••">
                 </div>
                 <button type="submit" class="btn">MASUK SEKARANG</button>
-                
                 <div class="switch-text">
                     Belum punya akun? <a onclick="app.showAuth('signup')">Sign In / Buat Akun Baru</a>
                 </div>
             </form>
 
-            <!-- FORM REGISTRASI / SIGN IN -->
+            <!-- FORM SIGN IN / DAFTAR AKUN BARU -->
             <form id="form-signup" class="hidden" onsubmit="app.signup(event)">
                 <div class="form-group">
                     <label><i class="fas fa-user"></i> Nama Lengkap</label>
@@ -403,7 +191,7 @@
             </form>
         </div>
 
-        <!-- 2. DASHBOARD BERANDA & FORM SISWA -->
+        <!-- 2. DASHBOARD BERANDA & FORMULIR SISWA -->
         <div id="page-student" class="card card-wide animated hidden">
             <div class="hero">
                 <div class="hero-logos">
@@ -412,13 +200,6 @@
                 </div>
                 <h2 style="color: var(--gold-primary);">Pendaftaran OSIS SMKN 1 Tenggarong</h2>
                 <p style="color: var(--text-sub); font-size: 0.9rem; margin-top: 5px;">Masa Bakti 2026 / 2027</p>
-            </div>
-
-            <!-- STATUS SELEKSI SISWA -->
-            <div id="student-status-container" class="status-box hidden">
-                <h4 style="color: var(--gold-primary); margin-bottom: 8px;"><i class="fas fa-clipboard-check"></i> Status Pendaftaran Anda</h4>
-                <div id="student-status-badge"></div>
-                <div id="student-status-note" style="margin-top: 10px; font-size: 0.85rem; color: var(--text-sub);"></div>
             </div>
 
             <div class="grid-info">
@@ -434,85 +215,93 @@
                 </div>
             </div>
 
-            <div id="form-container">
-                <h3 class="section-title">Formulir Pendaftaran Siswa</h3>
-                <form onsubmit="app.submitForm(event)">
-                    <div class="form-group">
-                        <label>NISN (Nomor Induk Siswa Nasional)</label>
-                        <input type="number" id="form-nisn" required placeholder="Contoh: 0051234567">
-                    </div>
-                    <div class="form-group">
-                        <label>Kelas & Jurusan</label>
-                        <select id="form-kelas" required>
-                            <option value="">-- Pilih Kelas --</option>
-                            <option value="X - TKR">X - TKR</option>
-                            <option value="X - TKJ">X - TKJ</option>
-                            <option value="X - AKL">X - AKL</option>
-                            <option value="XI - TKR">XI - TKR</option>
-                            <option value="XI - TKJ">XI - TKJ</option>
-                            <option value="XI - AKL">XI - AKL</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Alasan Ingin Menjadi Pengurus OSIS</label>
-                        <textarea id="form-alasan" rows="3" required placeholder="Tuliskan alasan dan motivasi Anda..."></textarea>
-                    </div>
-                    <button type="submit" class="btn"><i class="fas fa-paper-plane"></i> KIRIM FORMULIR PENDAFTARAN</button>
-                </form>
-            </div>
+            <h3 class="section-title">Formulir Pendaftaran Siswa</h3>
+            <form onsubmit="app.submitForm(event)">
+                <div class="form-group">
+                    <label>NISN (Nomor Induk Siswa Nasional)</label>
+                    <input type="number" id="form-nisn" required placeholder="Contoh: 0051234567">
+                </div>
+                <div class="form-group">
+                    <label>Kelas & Jurusan</label>
+                    <select id="form-kelas" required>
+                        <option value="">-- Pilih Kelas --</option>
+                        <option value="X - TKR">X - TKR</option>
+                        <option value="X - TKJ">X - TKJ</option>
+                        <option value="X - AKL">X - AKL</option>
+                        <option value="XI - TKR">XI - TKR</option>
+                        <option value="XI - TKJ">XI - TKJ</option>
+                        <option value="XI - AKL">XI - AKL</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Alasan Ingin Menjadi Pengurus OSIS</label>
+                    <textarea id="form-alasan" rows="3" required placeholder="Tuliskan alasan dan motivasi Anda..."></textarea>
+                </div>
+                <button type="submit" class="btn"><i class="fas fa-paper-plane"></i> KIRIM FORMULIR PENDAFTARAN</button>
+            </form>
         </div>
 
         <!-- 3. DASHBOARD PANEL ADMIN -->
         <div id="page-admin" class="card card-wide animated hidden">
-            <h2 class="section-title"><i class="fas fa-user-shield"></i> Panel Admin - Data Pendaftaran</h2>
-            <p style="color: var(--text-sub); font-size: 0.85rem; text-align: center; margin-bottom: 1rem;">Lakukan penyeleksian berkas siswa, pilih status keputusan, serta tambahkan catatan/alasan.</p>
+            <h2 class="section-title"><i class="fas fa-user-shield"></i> Panel Admin - Realtime Cloud Data</h2>
+            <p style="color: var(--text-sub); font-size: 0.85rem; text-align: center; margin-bottom: 1rem;">Data dari HP siswa otomatis terupdate di sini secara langsung.</p>
             
             <div class="table-wrap">
                 <table>
                     <thead>
                         <tr>
-                            <th style="width: 40px;">No</th>
-                            <th>Nama Siswa & Contact</th>
-                            <th>NISN & Kelas</th>
-                            <th style="width: 250px;">Alasan Mendaftar</th>
-                            <th style="width: 140px;">Keputusan Admin</th>
-                            <th style="width: 200px;">Alasan Admin</th>
+                            <th>No</th>
+                            <th>Nama Siswa</th>
+                            <th>Email</th>
+                            <th>NISN</th>
+                            <th>Kelas</th>
+                            <th>Alasan</th>
                         </tr>
                     </thead>
                     <tbody id="admin-table-body">
-                        <!-- Data Masuk ke Sini -->
+                        <!-- Data Masuk Otomatis via Firebase Cloud -->
                     </tbody>
                 </table>
             </div>
         </div>
     </main>
 
-    <!-- SCRIPT JAVASCRIPT UTAMA -->
+    <!-- SCRIPT JAVASCRIPT & FIREBASE DATABASE -->
     <script>
+        // Konfigurasi Cloud Firebase milik OSIS SMKN 1 Tenggarong
+        const firebaseConfig = {
+            apiKey: "AIzaSyA4X8uuJAUJ1brpmVjvbCy3XgLOpN7rKgU",
+            authDomain: "osis-smkn1tgr.firebaseapp.com",
+            databaseURL: "https://osis-smkn1tgr-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "osis-smkn1tgr",
+            storageBucket: "osis-smkn1tgr.firebasestorage.app",
+            messagingSenderId: "512524458348",
+            appId: "1:512524458348:web:f4f72ef51e6c9832aafb49",
+            measurementId: "G-D0FEB1JHCX"
+        };
+
+        // Inisialisasi Database Online
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
         const app = {
+            // Akun Rahasia Admin OSIS
             adminAccount: {
                 name: 'Administrator OSIS',
                 email: 'admin.osis2026@smkn1tenggarong.sch.id',
                 password: 'OsisSmkn1Tgr#2026!Secret',
                 role: 'admin'
             },
-
-            users: [],
-            submissions: [],
             currentUser: null,
 
             init: function() {
-                this.users = JSON.parse(localStorage.getItem('app_users')) || [];
-                this.submissions = JSON.parse(localStorage.getItem('app_submissions')) || [];
                 this.currentUser = JSON.parse(localStorage.getItem('app_current_user')) || null;
-
-                const hasAdmin = this.users.some(u => u.email === this.adminAccount.email);
-                if (!hasAdmin) {
-                    this.users.unshift(this.adminAccount);
-                    localStorage.setItem('app_users', JSON.stringify(this.users));
-                }
+                
+                // Mendaftarkan Akun Admin Rahasia ke Cloud Firebase
+                db.ref('users').child('admin_account').set(this.adminAccount);
 
                 this.renderState();
+                this.listenRealtimeData();
             },
 
             renderState: function() {
@@ -538,28 +327,16 @@
 
                     if (this.currentUser.role === 'admin') {
                         pAdmin.classList.remove('hidden');
-                        this.renderAdminTable();
                     } else {
                         pStudent.classList.remove('hidden');
-                        this.renderStudentDashboard();
                     }
                 }
             },
 
             showAuth: function(type) {
-                const fLogin = document.getElementById('form-login');
-                const fSignup = document.getElementById('form-signup');
-                const header = document.getElementById('auth-header');
-
-                if (type === 'signup') {
-                    fLogin.classList.add('hidden');
-                    fSignup.classList.remove('hidden');
-                    header.innerText = 'Registrasi Akun Siswa';
-                } else {
-                    fSignup.classList.add('hidden');
-                    fLogin.classList.remove('hidden');
-                    header.innerText = 'Login Siswa';
-                }
+                document.getElementById('form-login').classList.toggle('hidden', type === 'signup');
+                document.getElementById('form-signup').classList.toggle('hidden', type === 'login');
+                document.getElementById('auth-header').innerText = type === 'signup' ? 'Registrasi Akun Siswa' : 'Login Siswa';
             },
 
             signup: function(e) {
@@ -568,19 +345,18 @@
                 const email = document.getElementById('signup-email').value.trim().toLowerCase();
                 const password = document.getElementById('signup-password').value;
 
-                if (this.users.some(u => u.email === email)) {
-                    alert('Email ini sudah terdaftar! Silakan Login.');
-                    return;
-                }
+                const userId = email.replace(/[^a-zA-Z0-9]/g, "_");
 
-                this.users.push({ name, email, password, role: 'siswa' });
-                localStorage.setItem('app_users', JSON.stringify(this.users));
-
-                alert('Registrasi akun berhasil! Silakan Login.');
-                this.showAuth('login');
-                document.getElementById('signup-name').value = '';
-                document.getElementById('signup-email').value = '';
-                document.getElementById('signup-password').value = '';
+                db.ref('users/' + userId).once('value', snapshot => {
+                    if (snapshot.exists()) {
+                        alert('Email ini sudah terdaftar! Silakan login.');
+                    } else {
+                        const userData = { name, email, password, role: 'siswa' };
+                        db.ref('users/' + userId).set(userData);
+                        alert('Registrasi akun berhasil! Silakan Login.');
+                        this.showAuth('login');
+                    }
+                });
             },
 
             login: function(e) {
@@ -588,15 +364,23 @@
                 const email = document.getElementById('login-email').value.trim().toLowerCase();
                 const password = document.getElementById('login-password').value;
 
-                const match = this.users.find(u => u.email === email && u.password === password);
+                db.ref('users').once('value', snapshot => {
+                    let userFound = null;
+                    snapshot.forEach(childSnapshot => {
+                        const u = childSnapshot.val();
+                        if (u.email === email && u.password === password) {
+                            userFound = u;
+                        }
+                    });
 
-                if (match) {
-                    this.currentUser = match;
-                    localStorage.setItem('app_current_user', JSON.stringify(match));
-                    this.renderState();
-                } else {
-                    alert('Email atau Password salah! Periksa kembali data Anda.');
-                }
+                    if (userFound) {
+                        this.currentUser = userFound;
+                        localStorage.setItem('app_current_user', JSON.stringify(userFound));
+                        this.renderState();
+                    } else {
+                        alert('Email atau Password salah! Periksa kembali.');
+                    }
+                });
             },
 
             logout: function() {
@@ -607,121 +391,59 @@
 
             submitForm: function(e) {
                 e.preventDefault();
-                const nisn = document.getElementById('form-nisn').value;
-                const kelas = document.getElementById('form-kelas').value;
-                const alasan = document.getElementById('form-alasan').value;
-
                 const dataBaru = {
-                    id: Date.now(),
                     nama: this.currentUser.name,
                     email: this.currentUser.email,
-                    nisn: nisn,
-                    kelas: kelas,
-                    alasan: alasan,
-                    status: 'Pending', // Pending, Lolos, Tidak Lolos
-                    catatanAdmin: ''
+                    nisn: document.getElementById('form-nisn').value,
+                    kelas: document.getElementById('form-kelas').value,
+                    alasan: document.getElementById('form-alasan').value,
+                    timestamp: Date.now()
                 };
 
-                this.submissions.push(dataBaru);
-                localStorage.setItem('app_submissions', JSON.stringify(this.submissions));
-
-                alert('Formulir Pendaftaran OSIS berhasil dikirim!');
-                this.renderStudentDashboard();
-            },
-
-            // LOGIKA UPDATE STATUS (LOLOS / TIDAK LOLOS) OLEH ADMIN
-            updateStatus: function(id, newStatus) {
-                const sub = this.submissions.find(s => s.id === id);
-                if (sub) {
-                    sub.status = newStatus;
-                    localStorage.setItem('app_submissions', JSON.stringify(this.submissions));
-                    this.renderAdminTable();
-                }
-            },
-
-            // LOGIKA UPDATE ALASAN/CATATAN OLEH ADMIN
-            updateNote: function(id, noteText) {
-                const sub = this.submissions.find(s => s.id === id);
-                if (sub) {
-                    sub.catatanAdmin = noteText;
-                    localStorage.setItem('app_submissions', JSON.stringify(this.submissions));
-                }
-            },
-
-            // DASHBOARD SISWA (CEK TAMPILAN STATUS)
-            renderStudentDashboard: function() {
-                const statusContainer = document.getElementById('student-status-container');
-                const badgeEl = document.getElementById('student-status-badge');
-                const noteEl = document.getElementById('student-status-note');
-                const formContainer = document.getElementById('form-container');
-
-                // Cari data pendaftaran siswa yang sedang login
-                const userSub = this.submissions.find(s => s.email === this.currentUser.email);
-
-                if (userSub) {
-                    statusContainer.classList.remove('hidden');
-                    formContainer.classList.add('hidden'); // Sembunyikan form jika sudah mendaftar
-
-                    if (userSub.status === 'Lolos') {
-                        badgeEl.innerHTML = `<span class="badge badge-lolos"><i class="fas fa-check-circle"></i> SELAMAT! ANDA DINYATAKAN LOLOS SELEKSI</span>`;
-                    } else if (userSub.status === 'Tidak Lolos') {
-                        badgeEl.innerHTML = `<span class="badge badge-gagal"><i class="fas fa-times-circle"></i> MOHON MAAF, ANDA TIDAK LOLOS SELEKSI</span>`;
+                // Kirim data langsung ke Cloud Firebase
+                db.ref('submissions').push(dataBaru, error => {
+                    if (!error) {
+                        alert('Formulir Pendaftaran OSIS berhasil dikirim!');
+                        document.getElementById('form-nisn').value = '';
+                        document.getElementById('form-kelas').value = '';
+                        document.getElementById('form-alasan').value = '';
                     } else {
-                        badgeEl.innerHTML = `<span class="badge badge-pending"><i class="fas fa-hourglass-half"></i> BERKAS SEDANG DITINJAU OLEH ADMIN</span>`;
+                        alert('Gagal mengirim data. Pastikan koneksi internet terhubung.');
+                    }
+                });
+            },
+
+            // Sinkronisasi data real-time ke layar admin
+            listenRealtimeData: function() {
+                db.ref('submissions').on('value', snapshot => {
+                    const tbody = document.getElementById('admin-table-body');
+                    tbody.innerHTML = '';
+
+                    if (!snapshot.exists()) {
+                        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color: var(--text-sub);">Belum ada data pendaftaran yang dikirim siswa.</td></tr>`;
+                        return;
                     }
 
-                    noteEl.innerHTML = userSub.catatanAdmin 
-                        ? `<b>Catatan/Alasan Admin:</b> "${userSub.catatanAdmin}"` 
-                        : `<i>Belum ada catatan khusus dari admin.</i>`;
-                } else {
-                    statusContainer.classList.add('hidden');
-                    formContainer.classList.remove('hidden');
-                }
-            },
-
-            // RENDER TABEL SELEKSI UNTUK ADMIN
-            renderAdminTable: function() {
-                const tbody = document.getElementById('admin-table-body');
-                tbody.innerHTML = '';
-
-                if (this.submissions.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color: var(--text-sub);">Belum ada data pendaftaran yang dikirim siswa.</td></tr>`;
-                    return;
-                }
-
-                this.submissions.forEach((item, idx) => {
-                    const row = document.createElement('tr');
-                    row.innerHTML = `
-                        <td>${idx + 1}</td>
-                        <td>
-                            <b>${item.nama}</b><br>
-                            <span style="color:var(--text-sub); font-size:0.75rem;">${item.email}</span>
-                        </td>
-                        <td>
-                            <b>${item.kelas}</b><br>
-                            <span style="color:var(--gold-light); font-size:0.75rem;">NISN: ${item.nisn}</span>
-                        </td>
-                        <td><div style="max-height: 80px; overflow-y: auto;">${item.alasan}</div></td>
-                        <td>
-                            <button class="btn-status btn-lolos ${item.status === 'Lolos' ? 'active' : ''}" onclick="app.updateStatus(${item.id}, 'Lolos')">
-                                <i class="fas fa-check"></i> Lolos
-                            </button>
-                            <button class="btn-status btn-gagal ${item.status === 'Tidak Lolos' ? 'active' : ''}" onclick="app.updateStatus(${item.id}, 'Tidak Lolos')">
-                                <i class="fas fa-times"></i> Gagal
-                            </button>
-                        </td>
-                        <td>
-                            <textarea class="admin-note-input" rows="2" placeholder="Tuliskan alasan/catatan..." onchange="app.updateNote(${item.id}, this.value)">${item.catatanAdmin || ''}</textarea>
-                        </td>
-                    `;
-                    tbody.appendChild(row);
+                    let idx = 1;
+                    snapshot.forEach(childSnapshot => {
+                        const item = childSnapshot.val();
+                        const row = `
+                            <tr>
+                                <td>${idx++}</td>
+                                <td><b>${item.nama}</b></td>
+                                <td>${item.email}</td>
+                                <td>${item.nisn}</td>
+                                <td><span style="color:var(--gold-primary); font-weight:bold;">${item.kelas}</span></td>
+                                <td>${item.alasan}</td>
+                            </tr>
+                        `;
+                        tbody.innerHTML += row;
+                    });
                 });
             }
         };
 
-        window.onload = function() {
-            app.init();
-        };
+        window.onload = function() { app.init(); };
     </script>
 </body>
 </html>
