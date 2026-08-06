@@ -1,29 +1,3 @@
-Berikut adalah kode lengkap HTML yang telah diperbarui.
-
-### 🚨 Catatan Penting Keamanan (Sangat Direkrut):
-
-> **API Key & Kredensial Firebase yang terekspos:**
-> Kode Anda mengandung **API Key Firebase Realtime Database** dan **kata sandi admin dalam teks polos (plain text)**. Siapa pun yang melihat kode sumber (View Source) di browser dapat membaca kata sandi admin ini dan mengubah database Anda.
-> *Saran:* Untuk produksi nyata, gunakan **Firebase Authentication** bawaan dan **Firebase Security Rules** daripada menyimpan kata sandi admin secara *hardcode* di skrip client.
-
----
-
-### Perubahan Utama yang Ditambahkan:
-
-1. **Sistem Status & Catatan pada Panel Admin:**
-* Ditambahkan opsi pilihan status (**Diproses / Lolos / Tidak Lolos**).
-* Ditambahkan kolom **Catatan Admin** beserta tombol **Simpan** untuk memperbarui status & catatan ke Firebase Realtime Database secara *realtime*.
-
-
-2. **Dashboard Siswa:**
-* Menampilkan status hasil seleksi pendaftaran siswa secara otomatis (lengkap dengan badge warna emas/hijau/merah).
-* Menampilkan catatan/umpan balik dari panitia OSIS secara langsung di halaman siswa.
-
-
-
----
-
-```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -632,5 +606,3 @@ Berikut adalah kode lengkap HTML yang telah diperbarui.
     </script>
 </body>
 </html>
-
-```
